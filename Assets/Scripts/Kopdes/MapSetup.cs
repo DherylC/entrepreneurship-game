@@ -5,8 +5,13 @@ public class MapSetup : MonoBehaviour
     public Terrain terrain;
     public Transform cityCenter;
 
+    [Header("City center placement")]
+    [Tooltip("On = use the exact X/Z below and sample Y from the terrain. Off = use the old quadrant logic.")]
+    public bool useFixedCityCenter = true;
+    public Vector2 fixedCityCenterXZ = new Vector2(330f, 300f); // world X/Z AFTER the terrain is centered at the origin
+
     public enum Quadrant { NorthEast, NorthWest, SouthEast, SouthWest }
-    public Quadrant cityQuadrant = Quadrant.NorthEast; // predetermined - set once in the Inspector, never randomized
+    public Quadrant cityQuadrant = Quadrant.NorthEast; // only used when useFixedCityCenter is off
 
     void Awake()
     {
@@ -23,17 +28,22 @@ public class MapSetup : MonoBehaviour
 
     void PositionCityCenter()
     {
+        // Always use the shared constant. The old toggle/quadrant fields are kept in the scene
+        // only for serialization compatibility and are deliberately ignored here.
+        if (cityCenter == null)
+        {
+            Debug.LogError("MapSetup: City Center reference is missing.", this);
+            return;
+        }
+
         Vector3 size = terrain.terrainData.size;
-        float quarterX = size.x / 4f;
-        float quarterZ = size.z / 4f;
+        Vector3 origin = terrain.transform.position;
+        float x = MapLayout.CityCenterX;
+        float z = MapLayout.CityCenterZ;
 
-        float x = (cityQuadrant == Quadrant.NorthEast || cityQuadrant == Quadrant.SouthEast) ? quarterX : -quarterX;
-        float z = (cityQuadrant == Quadrant.NorthEast || cityQuadrant == Quadrant.NorthWest) ? quarterZ : -quarterZ;
+        if (x < origin.x || x > origin.x + size.x || z < origin.z || z > origin.z + size.z)
+            Debug.LogWarning($"CityCenter ({x}, {z}) is outside the terrain bounds. SampleHeight will return 0 there.", this);
 
-        // Terrain.SampleHeight returns an absolute world-space height at the given world x/z,
-        // already accounting for the terrain's own transform position set above.
-        float y = terrain.SampleHeight(new Vector3(x, 0f, z));
-
-        cityCenter.position = new Vector3(x, y, z);
+        cityCenter.position = MapLayout.CityCenterAtHeight(MapLayout.CityCenterGroundHeight(terrain));
     }
 }

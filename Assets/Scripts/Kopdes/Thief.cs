@@ -6,7 +6,6 @@ public class Thief : MonoBehaviour
     public DayManager dayManager; // set by DayManager when instantiated
     Transform[] path;             // Waypoints remaining to walk in sequence
     int pathIndex;
-    bool caught;
     bool finished;                // Set once caught OR escaped, so late bullets can't trigger duplicate events
     Animator animator;            // Found lazily on the model or child
 
@@ -31,7 +30,6 @@ public class Thief : MonoBehaviour
         }
 
         pathIndex = 0;
-        caught = false;
         finished = false;
         SetWalking(true);
     }
@@ -66,7 +64,6 @@ public class Thief : MonoBehaviour
     {
         if (finished) return;
         finished = true;
-        caught = true;
         dayManager.NotifyTheftResult(caught: true);
         gameObject.SetActive(false);
     }

@@ -12,6 +12,7 @@ public static class EconomyManager
         {
             int cap = store.upgrades.MaxStockPerItem(config);
             store.currentStock[kvp.Key] = Mathf.Min(store.currentStock.GetValueOrDefault(kvp.Key) + kvp.Value, cap);
+            StockEvents.Raise(); // refresh the Inventory panel if it's open when the delivery lands
         }
         store.queuedOrder = null;
     }
@@ -28,6 +29,7 @@ public static class EconomyManager
         if (store.cash < totalCost) return false; // balance is never touched below this line
 
         store.cash -= totalCost;
+        CashEvents.Raise(-totalCost); // matches every other cash change - drives the HUD popup
         store.queuedOrder = new PendingOrder { items = orderedItems };
         return true;
     }

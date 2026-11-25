@@ -24,7 +24,8 @@ public class LotManager : MonoBehaviour
     float ComputeProximity(Vector3 pos)
     {
         float maxDistance = 100f; // TODO: tune to your map's actual size
-        float dist = Vector3.Distance(pos, cityCenter.position);
+        // This scene's "cityCenter" reference points at a dummy object, so use the shared constant.
+        float dist = Vector2.Distance(new Vector2(pos.x, pos.y), MapLayout.CityCenterXZ);
         return Mathf.Clamp01(1f - (dist / maxDistance));
     }
 }

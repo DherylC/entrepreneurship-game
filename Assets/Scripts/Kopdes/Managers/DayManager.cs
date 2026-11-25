@@ -290,4 +290,8 @@ public class DayManager : MonoBehaviour
     {
         return results != null && results.triggeredEvent != null && results.triggeredEvent.isRainType;
     }
+
+    // Read-only access to today's rolled weather, so systems like FogManager can pick a
+    // severity-specific profile without DayManager needing to know anything about them.
+    public WeatherEventData CurrentWeatherEvent => results != null ? results.triggeredEvent : null;
 }

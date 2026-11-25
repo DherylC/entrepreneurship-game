@@ -8,8 +8,8 @@ public class PlacementController : MonoBehaviour
     public LayerMask terrainLayerMask;     // set this to ONLY your terrain's layer, so the ghost itself never blocks its own raycast
 
     [Header("Category thresholds - distance from city center")]
-    public float mainRoadRadius = 30f;  // inside this radius = MainRoad
-    public float midRangeRadius = 70f;  // inside this (but outside mainRoadRadius) = Midrange
+    public float mainRoadRadius = 21f;  // inside this radius = MainRoad (must match ZoneOverlay)
+    public float midRangeRadius = 49f;  // inside this (but outside mainRoadRadius) = Midrange (must match ZoneOverlay)
     // anything beyond midRangeRadius = Remote
 
     public LotData mainRoadLotData;
@@ -106,7 +106,8 @@ public class PlacementController : MonoBehaviour
             hasValidPlacement = terrainValid;
             UpdateGhostVisual(terrainValid);
 
-            float dist = Vector3.Distance(hit.point, cityCenter.position);
+            // Distance to the shared centre, not to a scene transform that may be mis-wired.
+            float dist = Vector2.Distance(new Vector2(hit.point.x, hit.point.z), MapLayout.CityCenterXZ);
             currentCategory = ResolveCategory(dist);
 
             if (placementUI != null) placementUI.UpdatePreview(currentCategory, terrainValid);

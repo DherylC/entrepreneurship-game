@@ -18,3 +18,4 @@ MonoBehaviour:
   earliestTriggerHour: 8
   latestTriggerHour: 12
   isRainType: 1
+  rainFogTier: 2

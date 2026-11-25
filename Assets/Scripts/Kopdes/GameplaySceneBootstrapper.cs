@@ -8,6 +8,10 @@ public class GameplaySceneBootstrapper : MonoBehaviour
     public GameplayCameraController gameplayCamera; // Update: snaps to the store once it's placed
     public CameraModeManager cameraModeManager; // Update: handed the store's Guard once it's instantiated
 
+    [Header("Store site clearing")]
+    public float clearTreesRadius = 12f; // trees, grass and painted rocks within this distance of the store are removed (0 = off)
+    public float flattenRadius = 5f;     // ground is levelled to the store's height inside this radius (0 = off)
+
     void Awake()
     {
         // Must match MapPlacement's MapSetup.CenterTerrainAtOrigin() exactly - if the two scenes'
@@ -27,6 +31,10 @@ public class GameplaySceneBootstrapper : MonoBehaviour
         Vector2 chosenPos = GameSessionData.ChosenLot.position; // recorded (x, z) at the moment of placement
         float groundHeight = terrain.SampleHeight(new Vector3(chosenPos.x, 0f, chosenPos.y));
         Vector3 storeSpawnPosition = new Vector3(chosenPos.x, groundHeight, chosenPos.y);
+
+        // Clear trees, grass and painted rocks, and level the ground under the store. Works on a
+        // runtime copy of TerrainData, so the shared asset (and MapPlacement) is left untouched.
+        TerrainTreeClearer.Clear(terrain, storeSpawnPosition, clearTreesRadius, flattenRadius);
 
         var storeInstance = Instantiate(storePrefab, storeSpawnPosition, Quaternion.identity);
         var spawner = storeInstance.GetComponentInChildren<CustomerSpawner>();

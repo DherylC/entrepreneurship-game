@@ -22,8 +22,9 @@ public class GameplayCameraController : MonoBehaviour
     public float maxHeightAboveStore = 25f;
     public float maxLookAngle = 50f; // slightly steeper than lookAngle - keeps framing balanced at a distance
 
-    [Header("Terrain clearance - prevents clipping into terrain while panning across uneven ground")]
+    [Header("Height follows this terrain - camera Y = ground height here + zoom height")]
     public Terrain terrain;
+    [Tooltip("Minimum distance above the ground. Acts as a floor for Height Above Store, so the camera can never enter a hill.")]
     public float minClearanceAboveTerrain = 2f;
 
     [Header("Movement (WASD)")]
@@ -64,26 +65,26 @@ public class GameplayCameraController : MonoBehaviour
         if (storeTransform != null) SnapToStore();
     }
 
-    // Update: now routes through ApplyZoomLevel() so the initial framing and every later zoom
-    // change use exactly the same height/pitch math - no duplicated logic to drift out of sync.
+    // X/Z framing is computed from the configured yaw and zoom height, then ApplyZoomLevel() sets
+    // the rotation and re-samples the ground at the FINAL position so Y follows the hills there.
     public void SnapToStore()
     {
-        ApplyZoomLevel(); // sets rotation (pitch+yaw) and height, based on current zoomLevel
-
-        float currentHeight = Mathf.Lerp(heightAboveStore, maxHeightAboveStore, zoomLevel);
+        float currentHeight = CurrentZoomHeight();
         float currentPitch = Mathf.Lerp(lookAngle, maxLookAngle, zoomLevel);
 
-        float yawRadians = transform.eulerAngles.y * Mathf.Deg2Rad;
+        float yawRadians = yaw * Mathf.Deg2Rad; // use the configured yaw, not the camera's current rotation
         Vector3 flatForward = new Vector3(Mathf.Sin(yawRadians), 0f, Mathf.Cos(yawRadians));
 
         float pitchRadians = currentPitch * Mathf.Deg2Rad;
         float horizontalDistance = currentHeight / Mathf.Tan(pitchRadians); // exact distance so the view lands on the store
 
-        // Update: startOffset nudges the framing so the store doesn't have to sit dead centre.
+        // startOffset nudges the framing so the store doesn't have to sit dead centre.
         Vector3 flatRight = new Vector3(flatForward.z, 0f, -flatForward.x);
         Vector3 target = storeTransform.position - flatForward * horizontalDistance
                          + flatRight * startOffset.x + flatForward * startOffset.y;
-        transform.position = new Vector3(target.x, transform.position.y, target.z); // Y already set correctly by ApplyZoomLevel
+        transform.position = new Vector3(target.x, transform.position.y, target.z);
+
+        ApplyZoomLevel(); // rotation + terrain-based Y at the new X/Z
     }
 
     void Update()
@@ -101,25 +102,12 @@ public class GameplayCameraController : MonoBehaviour
         HandleZoom();
     }
 
-    // Update: this is the actual clipping fix. Height was only ever set correctly ONCE,
-    // at SnapToStore() time, relative to the store's elevation. But panning/WASD can move the
-    // camera across uneven ground while its Y stays exactly where it was - if you roam to a
-    // higher patch of terrain, the fixed Y can end up below the actual ground there, clipping
-    // into it. This re-samples the terrain height under the camera every frame (after all other
-    // movement this frame, via LateUpdate) and pushes the camera up if it's ever too close.
+    // Runs after this frame's WASD/drag/zoom in Update, so the height is always sampled at the
+    // camera's FINAL X/Z. The camera now rises and falls with the terrain instead of being pinned
+    // to the store's elevation and only pushed up when it would clip.
     void LateUpdate()
     {
-        if (terrain == null) return;
-
-        float terrainHeightHere = terrain.SampleHeight(transform.position) + terrain.transform.position.y;
-        float minAllowedY = terrainHeightHere + minClearanceAboveTerrain;
-
-        if (transform.position.y < minAllowedY)
-        {
-            Vector3 pos = transform.position;
-            pos.y = minAllowedY;
-            transform.position = pos;
-        }
+        ApplyCameraHeight();
     }
 
     // Update: reads zoomLevel (0-1) directly now instead of orthographic size, since zoom no
@@ -136,7 +124,7 @@ public class GameplayCameraController : MonoBehaviour
         Vector3 right = transform.right; right.y = 0; right.Normalize();
 
         Vector3 move = (forward * v + right * h) * speed * Time.deltaTime;
-        move.y = 0f; // WASD never touches height directly - only zoom does, via ApplyZoomLevel
+        move.y = 0f; // WASD only moves X/Z; LateUpdate re-samples the ground and adjusts Y
         transform.position += move;
     }
 
@@ -144,7 +132,8 @@ public class GameplayCameraController : MonoBehaviour
     // which can never match the cursor exactly because how far the ground moves per pixel changes with height,
     // tilt and distance. Now: on press, remember the exact GROUND POINT under the cursor. Every frame while held,
     // cast the cursor onto the same horizontal plane and slide the camera by the gap between that point and the
-    // grabbed one - so the grabbed point is always under the cursor until release. Height is never touched.
+    // grabbed one - so the grabbed point is always under the cursor until release. This method only changes X/Z;
+    // LateUpdate re-samples the ground at the new position and adjusts Y.
     void HandlePan()
     {
         bool pressed = Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1);
@@ -202,18 +191,33 @@ public class GameplayCameraController : MonoBehaviour
         ApplyZoomLevel();
     }
 
-    // Update: NEW - shared by SnapToStore() and HandleZoom() so both use identical math.
-    // Only touches rotation and height (Y) - horizontal position (X/Z) is left exactly where
-    // pan/WASD put it, so zooming never yanks the view sideways.
+    // Shared by SnapToStore() and HandleZoom() so both use identical math. Only touches rotation
+    // and height (Y) - horizontal position (X/Z) is left exactly where pan/WASD put it.
     void ApplyZoomLevel()
     {
-        float currentHeight = Mathf.Lerp(heightAboveStore, maxHeightAboveStore, zoomLevel);
         float currentPitch = Mathf.Lerp(lookAngle, maxLookAngle, zoomLevel);
-
         transform.rotation = Quaternion.Euler(currentPitch, yaw, 0f); // yaw never changes, only pitch does with zoom
+        ApplyCameraHeight();
+    }
 
+    float CurrentZoomHeight() => Mathf.Lerp(heightAboveStore, maxHeightAboveStore, zoomLevel);
+
+    // World-space ground height under a point. With no Terrain wired, fall back to the store's height.
+    float GroundHeightAt(Vector3 worldPoint)
+    {
+        if (terrain != null)
+            return terrain.SampleHeight(worldPoint) + terrain.transform.position.y;
+        return storeTransform != null ? storeTransform.position.y : 0f;
+    }
+
+    // The single place that sets camera Y: ground height under the camera plus the zoom offset.
+    // minClearanceAboveTerrain is now a floor for that offset, so the camera can never sit inside
+    // a hill even if heightAboveStore is dialled down very low.
+    void ApplyCameraHeight()
+    {
+        float offset = Mathf.Max(CurrentZoomHeight(), minClearanceAboveTerrain);
         Vector3 pos = transform.position;
-        pos.y = (storeTransform != null ? storeTransform.position.y : 0f) + currentHeight;
+        pos.y = GroundHeightAt(pos) + offset;
         transform.position = pos;
     }
 }
