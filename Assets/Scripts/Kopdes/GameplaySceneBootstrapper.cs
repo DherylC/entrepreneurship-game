@@ -7,6 +7,7 @@ public class GameplaySceneBootstrapper : MonoBehaviour
     public DayManager dayManager;
     public GameplayCameraController gameplayCamera; // Update: snaps to the store once it's placed
     public CameraModeManager cameraModeManager; // Update: handed the store's Guard once it's instantiated
+    public AudioManager audioManager; // local SFX need the store's Door transform at runtime
 
     [Header("Store site clearing")]
     public float clearTreesRadius = 12f; // trees, grass and painted rocks within this distance of the store are removed (0 = off)
@@ -58,6 +59,11 @@ public class GameplaySceneBootstrapper : MonoBehaviour
         {
             Debug.LogWarning("StorePrefab has no Guard (FirstPersonController) child - first person mode won't work.");
         }
+
+        // Local door sounds are played at this transform. Falls back to the store centre if the
+        // prefab has no child named "Door", so nothing breaks either way.
+        if (audioManager != null)
+            audioManager.door = storeInstance.transform.Find("Door") ?? storeInstance.transform;
 
         var cutaway = storeInstance.GetComponentInChildren<BuildingCutaway>(true);
         if (cutaway != null)

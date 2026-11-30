@@ -66,7 +66,7 @@ public class PlacementConfirmUI : MonoBehaviour
             : "";
 
         IsOpen = true;            // set BEFORE activating - see Awake
-        panelRoot.SetActive(true);
+        UISlide.In(panelRoot);    // slide up from the bottom instead of popping in
 
         // Fail-safe: switched on but still hidden means a PARENT of Panel Root is inactive. Don't leave the
         // camera and ghost frozen behind a modal nobody can see.
@@ -100,7 +100,7 @@ public class PlacementConfirmUI : MonoBehaviour
 
     void Close()
     {
-        panelRoot.SetActive(false);
-        IsOpen = false;
+        IsOpen = false;          // release the camera/ghost immediately
+        UISlide.Out(panelRoot);  // panel slides back down, then deactivates itself
     }
 }

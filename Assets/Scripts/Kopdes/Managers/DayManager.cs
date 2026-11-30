@@ -75,6 +75,8 @@ public class DayManager : MonoBehaviour
             if (results.theftOccurred)
                 results.theftTriggerHour = Random.Range(theftEvent.earliestTriggerHour, theftEvent.latestTriggerHour);
         }
+
+        AudioManager.Instance?.StartDay(results.triggeredEvent);
     }
 
     // Update: no longer resolves every hour's sales the same way. The CLOSING tick (hour >=
@@ -83,6 +85,8 @@ public class DayManager : MonoBehaviour
     void HandleHourTick(int hour)
     {
         if (!gameStarted || isGameOver) return; // ignore ticks before a store exists, or after the game has ended
+
+        AudioManager.Instance?.OnHourTick(hour); // door ring 9-19, crowd 12-18
 
         // Update: fire the weather notification exactly once, the hour it actually starts affecting traffic.
         if (results.triggeredEvent != null && !weatherNotified && hour >= results.eventTriggerHour)
@@ -117,6 +121,7 @@ public class DayManager : MonoBehaviour
                 return;
             }
 
+            AudioManager.Instance?.PlayClosing(); // bell now, night music shortly after
             EndDay();
             return;
         }
@@ -178,6 +183,7 @@ public class DayManager : MonoBehaviour
     void TriggerTheft()
     {
         NotificationEvents.Raise("THEFT! Go to First Person and catch the thief!");
+        AudioManager.Instance?.StartTheft(); // alarm at the door, then action music
 
         if (thiefPrefab != null && theftRoute != null)
         {
@@ -224,6 +230,7 @@ public class DayManager : MonoBehaviour
     {
         results.theftCaught = caught;
         results.theftResolved = true;
+        AudioManager.Instance?.EndTheft(caught); // stop action music, resume the previous main track
         // Update: HideTheftBanner() call removed entirely - toasts auto-dismiss on their own
         // timer now, there's nothing left to manually hide when theft resolves.
 
@@ -294,4 +301,7 @@ public class DayManager : MonoBehaviour
     // Read-only access to today's rolled weather, so systems like FogManager can pick a
     // severity-specific profile without DayManager needing to know anything about them.
     public WeatherEventData CurrentWeatherEvent => results != null ? results.triggeredEvent : null;
+
+    // Read-only hour at which today's weather starts affecting the day, -1 when there is none.
+    public int CurrentEventTriggerHour => results != null ? results.eventTriggerHour : -1;
 }

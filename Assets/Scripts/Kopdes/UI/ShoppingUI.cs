@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
 public class ShoppingUI : MonoBehaviour
@@ -9,11 +10,17 @@ public class ShoppingUI : MonoBehaviour
     public TMP_Text totalCostText;
     public DayManager dayManager;
 
+    [Tooltip("The X button. Hidden during the closing restock step so only Confirm/Skip can advance the day.")]
+    public Button closeButton;
 
     List<RestockRowUI> activeRows = new();
 
     public void OpenPanel()
     {
+        // During closing, the order is mandatory: the player must press Confirm or Skip, never X.
+        bool isClosing = dayManager != null && dayManager.clock.currentHour >= dayManager.config.closeHour;
+        if (closeButton != null) closeButton.gameObject.SetActive(!isClosing);
+
         BuildRows();
     }
 

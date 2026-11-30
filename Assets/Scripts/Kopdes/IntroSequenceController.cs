@@ -87,7 +87,11 @@ public class IntroSequenceController : MonoBehaviour
         }
 
         if (menuCanvasGroup != null)
+        {
+            // Slide the whole menu up from the bottom while it fades in, using the same duration.
+            UISlide.In(menuCanvasGroup.gameObject, null, menuFadeInDuration);
             yield return FadeCanvasGroup(menuCanvasGroup, 0f, 1f, menuFadeInDuration);
+        }
     }
 
     IEnumerator FadeInLights()

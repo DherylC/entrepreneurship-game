@@ -33,42 +33,44 @@ public class UIManager : MonoBehaviour
 
     void HideAll()
     {
-        shoppingPanel.SetActive(false);
-        upgradePanel.SetActive(false);
-        inventoryPanel.SetActive(false);
-        closingSummaryPanel.SetActive(false);
+        // Only animate panels that are actually open. UISlide keeps them active until the
+        // slide-out finishes, then deactivates them.
+        if (shoppingPanel.activeSelf) UISlide.Out(shoppingPanel);
+        if (upgradePanel.activeSelf) UISlide.Out(upgradePanel);
+        if (inventoryPanel.activeSelf) UISlide.Out(inventoryPanel);
+        if (closingSummaryPanel.activeSelf) UISlide.Out(closingSummaryPanel);
     }
 
     public void ShowShopping()
     {
         HideAll();
         inGameUI.SetActive(false);
-        shoppingPanel.SetActive(true);
-        shoppingPanel.GetComponent<ShoppingUI>().OpenPanel(); // triggers BuildRows()
+        shoppingPanel.GetComponent<ShoppingUI>().OpenPanel(); // build rows before the slide starts
+        UISlide.In(shoppingPanel);
     }
 
     public void ShowUpgrades()
     {
         HideAll();
         inGameUI.SetActive(false);
-        upgradePanel.SetActive(true);
         upgradePanel.GetComponent<UpgradeUI>().OpenPanel();
+        UISlide.In(upgradePanel);
     }
 
     public void ShowInventory()
     {
         HideAll();
         inGameUI.SetActive(false);
-        inventoryPanel.SetActive(true);
         inventoryPanel.GetComponent<InventoryUI>().OpenPanel();
+        UISlide.In(inventoryPanel);
     }
 
     public void ShowClosingSummary(StoreState store, DayResults results)
     {
         HideAll();
         inGameUI.SetActive(false);
-        closingSummaryPanel.SetActive(true);
         closingSummaryPanel.GetComponent<ClosingSummaryUI>().Populate(store, results);
+        UISlide.In(closingSummaryPanel);
     }
 
     // Update: no HideAll() call needed here - HandleHourTick already returns immediately
@@ -76,7 +78,7 @@ public class UIManager : MonoBehaviour
     public void ShowGameOver()
     {
         inGameUI.SetActive(false);
-        gameOverPanel.SetActive(true);
+        UISlide.In(gameOverPanel);
     }
 
     public void CloseCurrentPanel()
@@ -87,9 +89,9 @@ public class UIManager : MonoBehaviour
 
     public void ShowTutorialMessage(string message)
     {
-        tutorialBanner.SetActive(true);
         tutorialBanner.GetComponentInChildren<TMP_Text>().text = message;
+        UISlide.In(tutorialBanner);
     }
 
-    public void HideTutorialMessage() => tutorialBanner.SetActive(false);
+    public void HideTutorialMessage() => UISlide.Out(tutorialBanner);
 }

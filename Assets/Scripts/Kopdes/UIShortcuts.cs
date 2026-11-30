@@ -14,7 +14,7 @@ public class UIShortcuts : MonoBehaviour
     [Header("References")]
     public UIManager uiManager;                   // same object as this script
     public DayManager dayManager;                 // GameManager
-    public CameraModeManager cameraModeManager;   // optional, used to ignore shortcuts in first person
+    public CameraModeManager cameraModeManager;   // kept for compatibility - no longer blocks shortcuts
 
     void Awake()
     {
@@ -35,8 +35,8 @@ public class UIShortcuts : MonoBehaviour
 
     bool CanUseShortcuts()
     {
-        if (cameraModeManager != null && cameraModeManager.IsFirstPerson) return false;
-
+        // First person no longer blocks shortcuts. Opening a panel makes UIManager.IsModalOpen
+        // true, and CameraModeManager already pulls the player back to the aerial view for it.
         if (uiManager.closingSummaryPanel.activeSelf || uiManager.gameOverPanel.activeSelf) return false;
 
         // End-of-day flow: the shop must be dismissed with its own Confirm/Skip buttons.

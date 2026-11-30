@@ -64,6 +64,7 @@ public class Thief : MonoBehaviour
     {
         if (finished) return;
         finished = true;
+        AudioManager.Instance?.PlayCatch(transform); // local sound at the thief before it disappears
         dayManager.NotifyTheftResult(caught: true);
         gameObject.SetActive(false);
     }

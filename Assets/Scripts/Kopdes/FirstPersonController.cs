@@ -19,6 +19,10 @@ public class FirstPersonController : MonoBehaviour
     public float lookSensitivity = 2f;
     public float gravity = 20f;
 
+    [Header("Footsteps (guard only - customers never call this)")]
+    public float footstepInterval = 0.42f; // seconds between steps while moving
+    float nextFootstepTime;
+
     [Header("Shooting")]
     public float shootRange = 50f;
     public float fireCooldown = 0.4f;
@@ -132,6 +136,12 @@ public class FirstPersonController : MonoBehaviour
         verticalVelocity -= gravity * Time.deltaTime;
         move.y = verticalVelocity;
         controller.Move(move * Time.deltaTime);
+
+        if (controller.isGrounded && input.sqrMagnitude > 0.01f && Time.time >= nextFootstepTime)
+        {
+            nextFootstepTime = Time.time + footstepInterval;
+            AudioManager.Instance?.PlayFootstep(transform);
+        }
 
         // Look: body turns left/right, only the eye tilts up/down
         float mouseX = Input.GetAxis("Mouse X") * lookSensitivity;
