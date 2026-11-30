@@ -853,9 +853,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Toko Desa
+  m_text: 'V
 
-    Hitam Putih'
+    STORE'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ca76abf1c945dc6438ec6b6832b4751c, type: 2}
   m_sharedMaterial: {fileID: 4998827780853730414, guid: ca76abf1c945dc6438ec6b6832b4751c, type: 2}
@@ -3056,9 +3056,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Toko Desa
+  m_text: 'V
 
-    Hitam Putih'
+    STORE'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ca76abf1c945dc6438ec6b6832b4751c, type: 2}
   m_sharedMaterial: {fileID: 4998827780853730414, guid: ca76abf1c945dc6438ec6b6832b4751c, type: 2}
@@ -3553,6 +3553,55 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2774220344278030320, guid: 48be5fd8cbae1cb448f1f2149c3efad6, type: 3}
   m_PrefabInstance: {fileID: 1038858067}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &952323476
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 952323478}
+  - component: {fileID: 952323477}
+  m_Layer: 0
+  m_Name: GlobalMusic
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &952323477
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 952323476}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64baca11ad7bcfe4fbdfd50901738de0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GlobalMusic
+  menuMusic: {fileID: 8300000, guid: 5a070a2e2d122c342982bac9dd327387, type: 3}
+  placementMusic: {fileID: 8300000, guid: 5a070a2e2d122c342982bac9dd327387, type: 3}
+  volume: 0.663
+  fadeDuration: 1
+  gameplaySceneName: MainGameplay
+--- !u!4 &952323478
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 952323476}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 845.39185, y: 0.00002, z: 2313.5364}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &954699684
 GameObject:
   m_ObjectHideFlags: 0
@@ -8041,3 +8090,4 @@ SceneRoots:
   - {fileID: 1502514692}
   - {fileID: 420239200}
   - {fileID: 53052867}
+  - {fileID: 952323478}

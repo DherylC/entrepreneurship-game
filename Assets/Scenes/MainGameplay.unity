@@ -12254,6 +12254,7 @@ GameObject:
   - component: {fileID: 961739752}
   - component: {fileID: 961739750}
   - component: {fileID: 961739754}
+  - component: {fileID: 961739755}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -12403,6 +12404,14 @@ MonoBehaviour:
   cam: {fileID: 961739752}
   zoomSpeed: 0.5
   useOrthographic: 0
+--- !u!81 &961739755
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 961739749}
+  m_Enabled: 1
 --- !u!1 &994328059
 GameObject:
   m_ObjectHideFlags: 0
@@ -18928,19 +18937,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 801b26a7779017a41b86b996ae4984dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
-  calm: {fileID: 0}
-  calmHype: {fileID: 0}
-  lightRain: {fileID: 0}
-  storm: {fileID: 0}
-  calmNight: {fileID: 0}
-  actionMusic: {fileID: 0}
-  doorRing: {fileID: 0}
-  footsteps: {fileID: 0}
-  thiefAlarm: {fileID: 0}
-  closingBell: {fileID: 0}
-  chirpingBirds: {fileID: 0}
-  crowd: {fileID: 0}
-  notification: {fileID: 0}
+  calm: {fileID: 8300000, guid: a65af07914f4fb44d9517fee430cb6fd, type: 3}
+  calmHype: {fileID: 8300000, guid: a65af07914f4fb44d9517fee430cb6fd, type: 3}
+  lightRain: {fileID: 8300000, guid: 53491326626b07045a8fe6d50f4700bf, type: 3}
+  storm: {fileID: 8300000, guid: b0e5fbee263509c48810819e368c61f0, type: 3}
+  calmNight: {fileID: 8300000, guid: 5a070a2e2d122c342982bac9dd327387, type: 3}
+  actionMusic: {fileID: 8300000, guid: 6f280aa893ff734489f3f0d8d0ad36ba, type: 3}
+  doorRing: {fileID: 8300000, guid: 8241709509f62e34098ae82aea920791, type: 3}
+  footsteps: {fileID: 8300000, guid: 99340f21229aadb4391423a27ec8f49b, type: 3}
+  thiefAlarm: {fileID: 8300000, guid: ff2b0bd0f5f88704aaa819a93aa96731, type: 3}
+  closingBell: {fileID: 8300000, guid: 8241709509f62e34098ae82aea920791, type: 3}
+  chirpingBirds: {fileID: 8300000, guid: b025b3f76b38a0648b9523b78f85260c, type: 3}
+  crowd: {fileID: 8300000, guid: 8d86d0e2e042e0340bc02763e4cd80c7, type: 3}
+  notification: {fileID: 8300000, guid: 26b6c2e3f44338d43812ed17f3d97b7f, type: 3}
   catchClip: {fileID: 0}
   mainVolume: 1
   rainDuckMultiplier: 0.6

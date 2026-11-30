@@ -39,6 +39,10 @@ public class IntroSequenceController : MonoBehaviour
 
     void Start()
     {
+        // GlobalMusic owns menu music and carries it into MapPlacement. Disable this scene's own
+        // source so there is never a second track playing over it.
+        if (GlobalMusic.Instance != null) musicSource = null;
+
         // Capture each light's designed intensity BEFORE zeroing it out, so we know what to fade back up to.
         foreach (var light in storeLights)
         {
