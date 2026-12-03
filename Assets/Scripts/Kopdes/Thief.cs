@@ -6,7 +6,7 @@ public class Thief : MonoBehaviour
     public DayManager dayManager; // set by DayManager when instantiated
     Transform[] path;             // Waypoints remaining to walk in sequence
     int pathIndex;
-    bool finished;                // Set once caught OR escaped, so late bullets can't trigger duplicate events
+    bool finished;                // Set once caught OR escaped, so a late catch cannot report twice
     Animator animator;            // Found lazily on the model or child
 
     public void Initialize(ThiefRoute route)
@@ -64,6 +64,7 @@ public class Thief : MonoBehaviour
     {
         if (finished) return;
         finished = true;
+        NotificationEvents.Raise("Thief caught!");
         AudioManager.Instance?.PlayCatch(transform); // local sound at the thief before it disappears
         dayManager.NotifyTheftResult(caught: true);
         gameObject.SetActive(false);

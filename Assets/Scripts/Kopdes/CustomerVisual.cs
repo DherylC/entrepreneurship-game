@@ -23,7 +23,7 @@ public class CustomerVisual : MonoBehaviour
     public IEnumerator DoVisit(CustomerSpawner spawner, Transform entry, CustomerRoute route, Transform fallbackShelf, Transform exit)
     {
         currentSpawner = spawner;
-        int myVisit = ++visitId; // any later Shoot() or re-spawn bumps visitId and invalidates this run
+        int myVisit = ++visitId; // a re-spawn bumps visitId and invalidates this run
         SetVariant("idleVariant", 0); // a fresh customer starts on BreathingIdle
 
         BeginWalking();
@@ -78,16 +78,6 @@ public class CustomerVisual : MonoBehaviour
 
         if (myVisit != visitId) yield break; // shot or re-spawned while inspecting - don't touch the animator
         BeginWalking();
-    }
-
-    // Called by FirstPersonController. Returns true only if this customer was genuinely
-    // mid-visit and got removed (false if it was already pooled/inactive).
-    public bool Shoot()
-    {
-        if (!gameObject.activeInHierarchy || currentSpawner == null) return false;
-        visitId++; // stops the running DoVisit coroutine at its next check
-        currentSpawner.ReturnToPool(gameObject);
-        return true;
     }
 
     // Pure movement + facing. The animation state is NOT touched here: route points chain together, so the

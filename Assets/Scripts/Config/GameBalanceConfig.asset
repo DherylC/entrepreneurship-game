@@ -27,7 +27,7 @@ MonoBehaviour:
   capacityCurve:
     baseCost: 20000
     growthRate: 1.5
-    baseEffect: 30
+    baseEffect: 100
     effectPerLevel: 20
   decorCurve:
     baseCost: 15000

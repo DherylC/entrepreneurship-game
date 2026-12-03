@@ -182,8 +182,13 @@ public class DayManager : MonoBehaviour
     // store's spawn/exit points - previously theft only existed as a silent bool with no in-scene presence.
     void TriggerTheft()
     {
-        NotificationEvents.Raise("THEFT! Go to First Person and catch the thief!");
+        NotificationEvents.Raise("THEFT! Catch the thief!");
         AudioManager.Instance?.StartTheft(); // alarm at the door, then action music
+
+        // Take over the camera immediately so the player is already in first person when the
+        // thief starts walking. Toggle() safely does nothing if a panel is open or a transition is running.
+        CameraModeManager cameraMode = FindFirstObjectByType<CameraModeManager>();
+        if (cameraMode != null && !cameraMode.IsFirstPerson) cameraMode.Toggle();
 
         if (thiefPrefab != null && theftRoute != null)
         {
@@ -273,19 +278,6 @@ public class DayManager : MonoBehaviour
         var parts = new System.Collections.Generic.List<string>();
         foreach (var kv in lost) parts.Add($"{kv.Value} {kv.Key.itemName}");
         NotificationEvents.Raise($"The thief escaped with {stolen} items ({string.Join(", ", parts)})!");
-    }
-
-    // Update: called by FirstPersonController when the player shoots a customer. Each shot adds
-    // config.complaintsPerCustomerShot complaints and uses the same game-over check as normal sales.
-    public void RegisterCustomerShot()
-    {
-        if (!gameStarted || isGameOver) return;
-
-        results.complaints += config.complaintsPerCustomerShot;
-        NotificationEvents.Raise("You shot a customer! Complaints are piling up.");
-
-        if (results.complaints >= config.maxComplaintsPerDay)
-            TriggerGameOver();
     }
 
     // Update: baked directly into the class now - this was previously only given as a separate

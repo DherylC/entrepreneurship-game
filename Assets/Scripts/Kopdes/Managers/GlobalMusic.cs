@@ -15,7 +15,7 @@ public class GlobalMusic : MonoBehaviour
     public AudioClip placementMusic;
 
     [Header("Playback")]
-    [Range(0f, 1f)] public float volume = 0.7f;
+    [Range(0f, 1f)] public float volume = 0.4f;
     public float fadeDuration = 1f;
     public string gameplaySceneName = "MainGameplay";
 

@@ -65,17 +65,21 @@ public class PlacementConfirmUI : MonoBehaviour
             ? $"Shop location CANNOT be changed during the game.\nTraffic: {lot.maxTrafficMultiplier:F1}x"
             : "";
 
+        // Switch on any inactive ancestor so the modal can actually be seen. The root itself must be
+        // a child of the Canvas; an inactive parent used to trip the fail-safe below and cancel the claim.
+        Transform ancestor = panelRoot.transform.parent;
+        while (ancestor != null)
+        {
+            if (!ancestor.gameObject.activeSelf) ancestor.gameObject.SetActive(true);
+            ancestor = ancestor.parent;
+        }
+
         IsOpen = true;            // set BEFORE activating - see Awake
+        panelRoot.SetActive(true); // activate here, never depend on the tween helper to do it
         UISlide.In(panelRoot);    // slide up from the bottom instead of popping in
 
-        // Fail-safe: switched on but still hidden means a PARENT of Panel Root is inactive. Don't leave the
-        // camera and ghost frozen behind a modal nobody can see.
         if (!panelRoot.activeInHierarchy)
-        {
-            Debug.LogError("PlacementConfirmUI: Panel Root is switched on but still inactive in the Hierarchy - one of its parents is inactive. Make Panel Root a direct child of the Canvas (not inside the hover label or another hidden object).", panelRoot);
-            IsOpen = false;
-            onCancel?.Invoke();
-        }
+            Debug.LogWarning("PlacementConfirmUI: Panel Root is still inactive after activating its parents.", panelRoot);
     }
 
     void Update()

@@ -12,9 +12,9 @@ public class ZoneOverlay : MonoBehaviour
     [Tooltip("Used only if City Center is not wired. X/Z are world coordinates after MapSetup centers the terrain.")]
     public Vector2 fallbackCenterXZ = new Vector2(330f, 300f);
 
-    public float mainRoadRadius = 21f;  // must match PlacementController's value
-    public float midRangeRadius = 49f;  // must match PlacementController's value
-    public float outerRadius = 84f;     // visual extent of the green "Remote" zone
+    public float mainRoadRadius = 140f; // must match PlacementController's value
+    public float midRangeRadius = 400f; // must match PlacementController's value
+    public float outerRadius = 756f;    // visual extent of the green "Remote" zone
 
     public Material redZoneMaterial;
     public Material yellowZoneMaterial;
@@ -48,9 +48,9 @@ public class ZoneOverlay : MonoBehaviour
             return;
         }
 
-        // Use the shared constant directly rather than reading any transform. This is the fix
-        // for rings appearing at the old quadrant position when a scene reference was stale.
-        centerXZ = MapLayout.CityCenterXZ;
+        // Rings use the single authoritative centre, never a scene transform that could be stale.
+        centerXZ = MapLayout.Center;
+        Debug.Log($"[ZoneOverlay] Rings centred at {centerXZ} with radii {mainRoadRadius}/{midRangeRadius}/{outerRadius}");
 
         // Keep the rings inside the terrain so height sampling never falls off the edge.
         Vector3 size = terrain.terrainData.size;

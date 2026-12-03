@@ -404,12 +404,12 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   mainRoadRadius: 140
-  midRangeRadius: 294
+  midRangeRadius: 400
   mainRoadLotData: {fileID: 11400000, guid: d0d78d58b300f45439e0b69c449abe9b, type: 2}
   midRangeLotData: {fileID: 11400000, guid: a7b835de90385da48909248e223e8862, type: 2}
   remoteLotData: {fileID: 11400000, guid: e7f87e668d1223d4b8a4726053ffad66, type: 2}
-  maxSlopeAngle: 15
-  maxHeightDifference: 1.5
+  maxSlopeAngle: 24
+  maxHeightDifference: 24
   footprintCheckOffsets:
   - {x: 3, y: 0, z: 3}
   - {x: -3, y: 0, z: 3}
@@ -595,7 +595,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1700407889}
   - {fileID: 39418544}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -835,7 +834,6 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1735948303}
   - {fileID: 1401659429}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -1537,13 +1535,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 961739749}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.42869526, y: -0, z: -0, w: 0.9034492}
-  m_LocalPosition: {x: 14, y: 157, z: -10}
+  m_LocalRotation: {x: 0.4266001, y: 0.33944437, z: -0.17670356, w: 0.81949115}
+  m_LocalPosition: {x: -8.1, y: 25, z: -8.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 50.77, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 55, y: 45, z: 0}
 --- !u!114 &961739754
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1556,6 +1554,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 357b40f754c5ade40b65e8481ddd92e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MapCameraController
+  useMapCenter: 1
   focusPoint: {fileID: 1700407889}
   defaultHeight: 25
   defaultDistanceBack: 20
@@ -2285,6 +2284,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1735948303}
   - {fileID: 1015947106}
   - {fileID: 646734080}
   - {fileID: 1101986882}
@@ -2618,11 +2618,11 @@ Transform:
   m_GameObject: {fileID: 1700407888}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 330, y: 24.2, z: 300}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 289417817}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1700407890
 MonoBehaviour:
@@ -2640,7 +2640,7 @@ MonoBehaviour:
   cityCenter: {fileID: 1700407889}
   fallbackCenterXZ: {x: 330, y: 300}
   mainRoadRadius: 140
-  midRangeRadius: 294
+  midRangeRadius: 400
   outerRadius: 756
   redZoneMaterial: {fileID: 2100000, guid: c1eb5b9479cc9704fbfcd0ca5e7b4815, type: 2}
   yellowZoneMaterial: {fileID: 2100000, guid: f714194160bab0941b12224719b1b6cf, type: 2}
@@ -2680,9 +2680,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MapSetup
   terrain: {fileID: 289417818}
   cityCenter: {fileID: 1700407889}
-  useFixedCityCenter: 1
-  fixedCityCenterXZ: {x: 330, y: 300}
-  cityQuadrant: 3
 --- !u!4 &1712421400
 Transform:
   m_ObjectHideFlags: 0
@@ -2729,12 +2726,12 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2085219557}
-  m_Father: {fileID: 486433418}
+  m_Father: {fileID: 1401659429}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 462.29303, y: 270.86523}
+  m_SizeDelta: {x: 924.5859, y: 541.7305}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1735948304
 MonoBehaviour:
@@ -2875,7 +2872,7 @@ Transform:
   m_GameObject: {fileID: 1940957142}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 675.65283, y: -0.00002, z: 3091.1177}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3118,3 +3115,4 @@ SceneRoots:
   - {fileID: 96361571}
   - {fileID: 486433418}
   - {fileID: 405585462}
+  - {fileID: 1700407889}

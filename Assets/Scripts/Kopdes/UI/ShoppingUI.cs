@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -30,10 +31,17 @@ public class ShoppingUI : MonoBehaviour
         foreach (Transform child in rowContainer) Destroy(child.gameObject);
         activeRows.Clear();
 
-        foreach (ItemData item in dayManager.allItems)
+        // Show every item, sorted by unlock day so the shop reads Day 1, Day 3, Day 4, and so on.
+        var sorted = new List<ItemData>(dayManager.allItems);
+        sorted.Sort((a, b) =>
         {
-            // No skipping here anymore - every item gets a row, RestockRowUI itself
-            // decides whether to show it as interactive or Locked based on currentDay.
+            int byDay = a.unlockOnDay.CompareTo(b.unlockOnDay);
+            return byDay != 0 ? byDay : string.Compare(a.itemName, b.itemName, StringComparison.OrdinalIgnoreCase);
+        });
+
+        foreach (ItemData item in sorted)
+        {
+            // RestockRowUI decides whether the row is interactive, pre-orderable or locked.
             var rowObj = Instantiate(rowPrefab, rowContainer);
             var row = rowObj.GetComponent<RestockRowUI>();
             row.Initialize(item, dayManager.config, dayManager.store, RecalculateTotal, dayManager.currentDay);

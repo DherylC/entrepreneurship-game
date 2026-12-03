@@ -3,8 +3,10 @@ using UnityEngine.EventSystems;
 
 public class MapCameraController : MonoBehaviour
 {
-    [Header("Default position - starts near this point (e.g. CityCenter, or an existing store)")]
-    public Transform focusPoint;
+    [Header("Default position")]
+    [Tooltip("On = focus on MapLayout.Center, immune to any stale scene transform. Off = use Focus Point below.")]
+    public bool useMapCenter = true;
+    public Transform focusPoint; // only used when Use Map Center is off
     public float defaultHeight = 25f;
     public float defaultDistanceBack = 20f;
 
@@ -54,6 +56,8 @@ public class MapCameraController : MonoBehaviour
 
         if (focusPoint != null) SnapToFocusPoint();
 
+        Debug.Log($"[MapCamera] UseMapCenter={useMapCenter}, centre={MapLayout.Center} -> camera {transform.position}");
+
         // Make sure the starting height is inside the zoom limits, otherwise the first scroll would jump.
         Vector3 startPos = transform.position;
         startPos.y = Mathf.Clamp(startPos.y, minHeight, maxHeight);
@@ -65,8 +69,12 @@ public class MapCameraController : MonoBehaviour
     // the camera later (e.g. a "recenter" button).
     public void SnapToFocusPoint()
     {
+        Vector3 focus = useMapCenter
+            ? MapLayout.WorldPosition(terrain)
+            : (focusPoint != null ? focusPoint.position : Vector3.zero);
+
         Vector3 backOffset = -transform.forward * defaultDistanceBack;
-        Vector3 target = focusPoint.position + backOffset;
+        Vector3 target = focus + backOffset;
         transform.position = new Vector3(target.x, defaultHeight, target.z);
     }
 

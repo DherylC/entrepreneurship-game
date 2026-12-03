@@ -22,8 +22,11 @@ public class CameraModeManager : MonoBehaviour
 
     public bool IsFirstPerson { get; private set; }
 
-    // Update: true from the START of the fly-in to first person until the START of the fly-out, so the
-    // building (see BuildingCutaway) is fully visible the whole time the camera is inside or heading inside.
+    [Tooltip("Seconds after the camera settles in first person before the roof/walls fade back in.")]
+    public float roofRestoreDelay = 0.1f;
+
+    // True once the camera has settled in first person, until the fly-out starts again. BuildingCutaway
+    // uses this to fade the roof/walls back in only after the transition, not during the fly-through.
     public bool ShowFullBuilding { get; private set; }
 
     bool transitioning;
@@ -74,7 +77,8 @@ public class CameraModeManager : MonoBehaviour
     IEnumerator GoToFirstPerson()
     {
         transitioning = true;
-        ShowFullBuilding = true;
+        // Keep the roof hidden during the fly-through; it is restored only after we arrive.
+        ShowFullBuilding = false;
 
         // Save the free-cam state exactly as it is right now.
         savedPosition = cam.transform.position;
@@ -115,6 +119,14 @@ public class CameraModeManager : MonoBehaviour
         guard.Enter(cam);
         IsFirstPerson = true;
         transitioning = false;
+
+        StartCoroutine(RestoreBuildingAfterDelay());
+    }
+
+    IEnumerator RestoreBuildingAfterDelay()
+    {
+        yield return new WaitForSeconds(roofRestoreDelay);
+        if (IsFirstPerson) ShowFullBuilding = true; // skip if the player already flew back out
     }
 
     IEnumerator GoToAerial()

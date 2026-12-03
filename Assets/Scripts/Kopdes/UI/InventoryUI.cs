@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -33,7 +34,14 @@ public class InventoryUI : MonoBehaviour
         foreach (Transform child in rowContainer) Destroy(child.gameObject);
         activeRows.Clear();
 
-        foreach (ItemData item in dayManager.allItems)
+        var sorted = new List<ItemData>(dayManager.allItems);
+        sorted.Sort((a, b) =>
+        {
+            int byDay = a.unlockOnDay.CompareTo(b.unlockOnDay);
+            return byDay != 0 ? byDay : string.Compare(a.itemName, b.itemName, StringComparison.OrdinalIgnoreCase);
+        });
+
+        foreach (ItemData item in sorted)
         {
             if (item.unlockOnDay > dayManager.currentDay) continue; // skip locked items entirely - Inventory only ever shows what's actually available
 

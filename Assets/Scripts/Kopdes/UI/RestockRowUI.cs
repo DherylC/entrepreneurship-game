@@ -17,6 +17,7 @@ public class RestockRowUI : MonoBehaviour
     StoreState store; // Update: needed to compute remaining capacity headroom for the clamp below
     System.Action onChanged; // lets ShoppingUI recalc the total whenever any row changes
     bool isLocked;
+    int currentDay;
 
     // Update: now takes the StoreState too, so quantity can be clamped against the capacity cap.
     public void Initialize(ItemData itemData, GameBalanceConfig cfg, StoreState storeState, System.Action onChangedCallback, int currentDay)
@@ -25,12 +26,17 @@ public class RestockRowUI : MonoBehaviour
         config = cfg;
         store = storeState;
         onChanged = onChangedCallback;
+        this.currentDay = currentDay;
         quantity = 0;
-        isLocked = item.unlockOnDay > currentDay;
 
-        itemNameText.text = item.itemName;
+        // An item unlocking tomorrow can be ordered tonight - the delivery lands on its unlock
+        // morning, on top of the starting stock the store already holds for it.
+        bool canOrder = item.unlockOnDay <= currentDay + 1;
+        isLocked = !canOrder;
 
-        // Locked items show but can't be interacted with - buttons/input disabled, cost text repurposed as a status message
+        itemNameText.text = item.itemName; // keep names short; the day goes in the cost column
+
+        // Fully locked rows are visible but not interactive; cost text becomes the status message.
         plusButton.interactable = !isLocked;
         minusButton.interactable = !isLocked;
         quantityInput.interactable = !isLocked;
@@ -38,7 +44,7 @@ public class RestockRowUI : MonoBehaviour
         if (isLocked)
         {
             quantityInput.SetTextWithoutNotify("-");
-            costText.text = $"Locked - Day {item.unlockOnDay}";
+            costText.text = $"Day {item.unlockOnDay}";
             return; // don't wire listeners on a locked row - nothing for the player to change yet
         }
 
@@ -83,7 +89,12 @@ public class RestockRowUI : MonoBehaviour
     void Refresh()
     {
         quantityInput.SetTextWithoutNotify(quantity.ToString()); // updates the box without re-triggering onEndEdit
-        costText.text = (item.flatRestockCost * quantity).ToString("F0");
+
+        // Future items show their unlock day in the cost column instead of a running total,
+        // even when they can be pre-ordered tonight.
+        costText.text = item.unlockOnDay > currentDay
+            ? $"Day {item.unlockOnDay}"
+            : (item.flatRestockCost * quantity).ToString("F0");
     }
 
     public int GetQuantity() => isLocked ? 0 : quantity; // locked rows never contribute to an order, even defensively

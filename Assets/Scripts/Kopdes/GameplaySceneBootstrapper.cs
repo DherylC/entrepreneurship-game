@@ -8,10 +8,12 @@ public class GameplaySceneBootstrapper : MonoBehaviour
     public GameplayCameraController gameplayCamera; // Update: snaps to the store once it's placed
     public CameraModeManager cameraModeManager; // Update: handed the store's Guard once it's instantiated
     public AudioManager audioManager; // local SFX need the store's Door transform at runtime
+    [Tooltip("Catch prompt under UICanvas in MainGameplay. Prefabs cannot reference scene objects, so this is assigned to the Guard at runtime.")]
+    public GameObject catchPromptPanel;
 
     [Header("Store site clearing")]
-    public float clearTreesRadius = 12f; // trees, grass and painted rocks within this distance of the store are removed (0 = off)
-    public float flattenRadius = 5f;     // ground is levelled to the store's height inside this radius (0 = off)
+    [Tooltip("Trees, grass and painted rocks are removed, and the ground is levelled to the store's height, all within this radius.")]
+    public float clearTreesRadius = 12f; // 0 = off
 
     void Awake()
     {
@@ -35,7 +37,7 @@ public class GameplaySceneBootstrapper : MonoBehaviour
 
         // Clear trees, grass and painted rocks, and level the ground under the store. Works on a
         // runtime copy of TerrainData, so the shared asset (and MapPlacement) is left untouched.
-        TerrainTreeClearer.Clear(terrain, storeSpawnPosition, clearTreesRadius, flattenRadius);
+        TerrainTreeClearer.Clear(terrain, storeSpawnPosition, clearTreesRadius, clearTreesRadius);
 
         var storeInstance = Instantiate(storePrefab, storeSpawnPosition, Quaternion.identity);
         var spawner = storeInstance.GetComponentInChildren<CustomerSpawner>();
@@ -52,7 +54,7 @@ public class GameplaySceneBootstrapper : MonoBehaviour
         var guard = storeInstance.GetComponentInChildren<FirstPersonController>(true);
         if (guard != null)
         {
-            guard.dayManager = dayManager;
+            guard.catchPromptPanel = catchPromptPanel;
             if (cameraModeManager != null) cameraModeManager.guard = guard;
         }
         else

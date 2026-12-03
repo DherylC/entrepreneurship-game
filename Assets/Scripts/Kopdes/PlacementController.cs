@@ -8,8 +8,8 @@ public class PlacementController : MonoBehaviour
     public LayerMask terrainLayerMask;     // set this to ONLY your terrain's layer, so the ghost itself never blocks its own raycast
 
     [Header("Category thresholds - distance from city center")]
-    public float mainRoadRadius = 21f;  // inside this radius = MainRoad (must match ZoneOverlay)
-    public float midRangeRadius = 49f;  // inside this (but outside mainRoadRadius) = Midrange (must match ZoneOverlay)
+    public float mainRoadRadius = 140f; // inside this radius = MainRoad (must match ZoneOverlay)
+    public float midRangeRadius = 400f; // inside this (but outside mainRoadRadius) = Midrange (must match ZoneOverlay)
     // anything beyond midRangeRadius = Remote
 
     public LotData mainRoadLotData;
@@ -52,6 +52,7 @@ public class PlacementController : MonoBehaviour
     // What the modal is asking about - frozen when it opens, so moving the mouse to the buttons can't change it
     Vector3 pendingPoint;
     LotData pendingCategory;
+    bool placementPending; // true while the claim modal is up - the ghost stays on the chosen spot
 
     void Start()
     {
@@ -61,8 +62,8 @@ public class PlacementController : MonoBehaviour
 
     void Update()
     {
-        // While the confirmation modal is open the ghost stays frozen on the spot being confirmed.
-        if (PlacementConfirmUI.IsOpen) return;
+        // While the claim modal is open the ghost stays frozen on the chosen land.
+        if (placementPending || PlacementConfirmUI.IsOpen) return;
 
         UpdateGhostPosition();
         HandleClick();
@@ -107,7 +108,7 @@ public class PlacementController : MonoBehaviour
             UpdateGhostVisual(terrainValid);
 
             // Distance to the shared centre, not to a scene transform that may be mis-wired.
-            float dist = Vector2.Distance(new Vector2(hit.point.x, hit.point.z), MapLayout.CityCenterXZ);
+            float dist = Vector2.Distance(new Vector2(hit.point.x, hit.point.z), MapLayout.Center);
             currentCategory = ResolveCategory(dist);
 
             if (placementUI != null) placementUI.UpdatePreview(currentCategory, terrainValid);
@@ -160,6 +161,14 @@ public class PlacementController : MonoBehaviour
     {
         pendingPoint = currentHitPoint;
         pendingCategory = currentCategory;
+        placementPending = true;
+
+        // Pin the ghost to the exact spot that was clicked so it cannot drift while you decide.
+        if (ghostInstance != null)
+        {
+            ghostInstance.SetActive(true);
+            ghostInstance.transform.position = pendingPoint;
+        }
 
         if (placementUI != null) placementUI.HidePreview(); // the hover label would otherwise sit frozen under the modal
 
@@ -181,6 +190,7 @@ public class PlacementController : MonoBehaviour
 
     void CancelPlacement()
     {
-        // Nothing to undo: the modal has closed, and next frame the ghost simply follows the cursor again.
+        // Back to place mode: the ghost resumes following the cursor on the very next Update.
+        placementPending = false;
     }
 }

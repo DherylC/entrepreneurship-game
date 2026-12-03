@@ -28,11 +28,11 @@ public class AudioManager : MonoBehaviour
     public AudioClip catchClip;     // local, at the thief, when caught
 
     [Header("Volumes")]
-    [Range(0f, 1f)] public float mainVolume = 1f;
+    [Range(0f, 1f)] public float mainVolume = 0.45f;
     [Range(0f, 1f)] public float rainDuckMultiplier = 0.6f; // 40% cut to main music during rain
-    [Range(0f, 1f)] public float weatherVolume = 0.55f;
-    [Range(0f, 1f)] public float actionVolume = 0.9f;
-    [Range(0f, 1f)] public float sfxVolume = 0.8f;
+    [Range(0f, 1f)] public float weatherVolume = 0.3f;
+    [Range(0f, 1f)] public float actionVolume = 0.5f;
+    [Range(0f, 1f)] public float sfxVolume = 1f;
     [Tooltip("How fast music levels cross-fade, in volume units per second.")]
     public float fadeSpeed = 1.5f;
     public float nightMusicDelay = 0.8f;  // lets the closing bell land before night music starts
